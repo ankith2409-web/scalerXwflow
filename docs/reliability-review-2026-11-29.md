@@ -32,6 +32,14 @@ The English guard now recognizes explicit disownership such as “not mine” an
 
 The owner reported successful authenticated Wispr Notetaker import on 29 November. Automated checks separately cover transcript-only parsing, OAuth boundaries, clearing credential chunks, cached meeting state and a delayed transcript after worker handover. This is not an independent recording of a complete Wispr journey.
 
+## Corrected release verification
+
+The correction is deployed as `dpl_6EESP6HDrSMXyaKYF6xnx7s7qPF6`, source commit `3af4c8ea8cb66833741f298f365c0741b1ae897e`. [CI run 46252666681](https://github.com/ankith2409-web/scalerXwflow/actions/runs/46252666681) passed application, PostgreSQL, Chromium, Docker and hosted checks. All 84 unit tests passed. The independent tester also passed 14 AI tests and nine additional synthetic attribution scenarios.
+
+The previously failing account returned all five fields blank in a post-fix hosted regression. A different fictional account describing the worker’s own joint work retained useful fields, was confirmed with its original source and Gemini permission, and appeared in one new staff comparison. Test records and the demo session were cleared afterward; no real worker session was created. [Post-fix verification output](reviewer-followup-verification-2026-11-29.json) is separate from the unchanged original challenge result.
+
+These are known-case regression and functional checks, not a new unseen benchmark.
+
 ## Review verdict
 
-The three-agent review estimated Voice/Wispr at 8–8.5/10, AI usefulness/reliability at 12/15 and the project at about 77/100 using a heuristic rubric, not official hackathon weights. That rating is provisional and predates the challenge failure/follow-up verification. Perfect scores are unsupported. A recorded voice-to-staff journey, intended-user usability sessions and substantive NGO feedback are the highest-value missing evidence. Outreach receipts do not establish user validation.
+The three-agent review estimated Voice/Wispr at 8–8.5/10, AI usefulness/reliability at 12/15 and the project at about 77/100 using a heuristic rubric, not official hackathon weights. The final reviewer retained the 77/100 estimate after reviewing the exposed failure and correction; deployment and regression checks are now complete. Perfect scores are unsupported. A recorded voice-to-staff journey, intended-user usability sessions and substantive NGO feedback are the highest-value missing evidence. Outreach receipts do not establish user validation.

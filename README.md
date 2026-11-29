@@ -51,6 +51,11 @@ The interviewer operates WorkEcho alongside the worker. First-person labels repr
 
 The hosted app and fictional demos offer **Gemini Flash structured extraction and display translation**, with provider-specific consent, source-excerpt validation and an unknown-answer filter. AI stays optional; the app displays the available extraction mode. [Hosted configuration and enforced quotas](docs/architecture.md#gemini-configuration-and-quotas) are documented separately.
 
+The **29 November frozen reviewer challenge matched 40/45 field decisions across 8/9 complete accounts**. It exposed an attribution error; the corrected release passed its regression and a new capture-to-staff check. [Results, original failure and follow-up verification](docs/reliability-review-2026-11-29.md).
+
+<details>
+<summary>28 November development benchmark: 25 typed fictional accounts</summary>
+
 The 28 November development evaluation contains **25 typed fictional accounts**, including Hindi/English and Kannada/English mixtures. Each account has five expected field decisions; results use strict accepted-excerpt matching.
 
 | Input group | Accounts | Rules: matched fields | Gemini: matched fields |
@@ -61,6 +66,8 @@ The 28 November development evaluation contains **25 typed fictional accounts**,
 | Total | 25 | 77/125 (61.6%) | 119/125 (95.2%) |
 
 These dated development results predate the 29 November reliability changes. The [evaluation details and observed outputs](docs/extraction-evaluation.md) show the method and remaining mismatches. A separate [29 November reviewer challenge](docs/reliability-review-2026-11-29.md) records the first-pass results and the attribution defect it exposed. [Fixtures](tests/fixtures/extraction-cases.json) are included for reproduction.
+
+</details>
 
 ## Run from source
 
