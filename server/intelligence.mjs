@@ -16,16 +16,18 @@ function checkedProposal(value, provider) {
 }
 // These conservative guards reject clear attribution risks; they are not a semantic proof.
 const negativeWork = /\b(?:did\s+not|didn['’]t|never|not)\s+(?:[\p{L}]+\s+){0,3}(?:work(?:ed|ing)?|cut|polish(?:ed|ing)?|load(?:ed|ing)?|drill(?:ed|ing)?|grind|crush|carv)\b|(?:काम|काट|तराश)[^।.!?;\n]{0,30}नहीं|नहीं[^।.!?;\n]{0,25}(?:काम|काट)|(?:ಕೆಲಸ|ಕತ್ತರ)[^.!?;\n]{0,35}(?:ಮಾಡಿಲ್ಲ|ಮಾಡಲಿಲ್ಲ|ಮಾಡುವುದಿಲ್ಲ)/iu;
-const otherSpeaker = /\b(?:(?:my|his|her|their)\s+(?:brother|sister|father|mother|friend|husband|wife)|(?:he|she|they)\s+(?:worked|works|cut|polished|loaded)|interviewer\s*:)|(?:मेरे|मेरी)\s*(?:भाई|बहन|पिता|माँ|दोस्त|पति|पत्नी)|(?:उसने|उन्होंने)\s|ನನ್ನ\s*(?:ಅಣ್ಣ|ತಮ್ಮ|ಅಕ್ಕ|ತಂಗಿ|ತಂದೆ|ತಾಯಿ|ಸ್ನೇಹಿತ)|(?:ಅವನು|ಅವಳು|ಅವರು)\s/iu;
+const otherSpeaker = /\b(?:(?:my|his|her|their)\s+(?:brother|sister|father|mother|friend|husband|wife|aunt|uncle|cousin|son|daughter|grandfather|grandmother|nephew|niece)|(?:he|she|they)\s+(?:worked|works|cut|polished|loaded)|interviewer\s*:)|(?:मेरे|मेरी)\s*(?:भाई|बहन|पिता|माँ|दोस्त|पति|पत्नी)|(?:उसने|उन्होंने)\s|ನನ್ನ\s*(?:ಅಣ್ಣ|ತಮ್ಮ|ಅಕ್ಕ|ತಂಗಿ|ತಂದೆ|ತಾಯಿ|ಸ್ನೇಹಿತ)|(?:ಅವನು|ಅವಳು|ಅವರು)\s/iu;
+// Explicit disownership and third-person subjects are risky regardless of job verb or kinship.
+const foreignAccount = /\b(?:not\s+(?:mine|my\s+(?:own\s+)?(?:account|job|work|story|history))|(?:he|she|they)\s+[\p{L}])/iu;
 const correction = /\b(?:I\s+(?:first|earlier)\s+said|that\s+was\s+(?:a\s+)?mistake|I\s+meant|correction\s*:)|पहले[^।.!?;\n]{0,25}कहा|गलत\s*(?:कहा|बताया)|ಮೊದಲು[^.!?;\n]{0,25}ಹೇಳಿದೆ/iu;
-const jointSpeaker = /\b(?:my\s+(?:brother|sister|father|mother|friend|husband|wife)\s+and\s+I|I\s+and\s+my\s+(?:brother|sister|father|mother|friend|husband|wife))\b|(?:मेरे\s*भाई\s*और\s*मैं|मैं\s*और\s*मेरे\s*भाई)|(?:ನನ್ನ\s*ಅಣ್ಣ\s*ಮತ್ತು\s*ನಾನು|ನಾನು\s*ಮತ್ತು\s*ನನ್ನ\s*ಅಣ್ಣ)/iu;
+const jointSpeaker = /\b(?:my\s+(?:brother|sister|father|mother|friend|husband|wife|aunt|uncle|cousin|son|daughter|grandfather|grandmother|nephew|niece)\s+and\s+I|I\s+and\s+my\s+(?:brother|sister|father|mother|friend|husband|wife|aunt|uncle|cousin|son|daughter|grandfather|grandmother|nephew|niece))\b|(?:मेरे\s*भाई\s*और\s*मैं|मैं\s*और\s*मेरे\s*भाई)|(?:ನನ್ನ\s*ಅಣ್ಣ\s*ಮತ್ತು\s*ನಾನು|ನಾನು\s*ಮತ್ತು\s*ನನ್ನ\s*ಅಣ್ಣ)/iu;
 const ownWork = /\bI\s+(?:(?:was|am|have|had|also|used\s+to)\s+){0,2}(?:work(?:ed|ing)?|cut|polish(?:ed|ing)?|load(?:ed|ing)?|drill(?:ed|ing)?|grind|crush|carv)\b|^\s*(?:worker|interviewee|मज़दूर|ಕಾರ್ಮಿಕ)\s*:|मैं(?:ने)?[^।.!?;\n]{0,35}(?:काम|काट|तराश)|ನಾನು[^.!?;\n]{0,35}(?:ಕೆಲಸ|ಕತ್ತರ)/iu;
-const familyCompanion = /\bwith\s+my\s+(?:brother|sister|father|mother|friend|husband|wife)\b/iu;
+const familyCompanion = /\bwith\s+my\s+(?:brother|sister|father|mother|friend|husband|wife|aunt|uncle|cousin|son|daughter|grandfather|grandmother|nephew|niece)\b/iu;
 function sourceClauses(text) {
   let otherContext=false;
   return text.split(/[.!?।;\n]+|\b(?:but|however|instead)\b|\band\s+(?=I\b)|लेकिन|परंतु|ಆದರೆ/iu).filter(Boolean).map(clause=>{
     const own=ownWork.test(clause)||jointSpeaker.test(clause);
-    const other=otherSpeaker.test(clause)&&!(jointSpeaker.test(clause)||(own&&familyCompanion.test(clause)));
+    const other=foreignAccount.test(clause)||(otherSpeaker.test(clause)&&!(jointSpeaker.test(clause)||(own&&familyCompanion.test(clause))));
     const unsafe=negativeWork.test(clause)||correction.test(clause)||other||(otherContext&&!own);
     if(other)otherContext=true;else if(own)otherContext=false;
     return {text:clause,unsafe};

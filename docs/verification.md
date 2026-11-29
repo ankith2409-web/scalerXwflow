@@ -6,11 +6,11 @@ Hosted AI is controlled by the runtime feature flags documented in architecture.
 
 The owner reported successful authenticated Notetaker import on this date. This resolves the owner-side account check; it is not an independently recorded demonstration or multilingual accuracy result.
 
-The current local release passed 82 unit tests, the TypeScript/Vite production build, PostgreSQL integration and the complete Chromium workflow. New checks cover complete model schemas, conservative attribution/manual review, preservation of numbers during translation, transcript-only structured replies, expired authorization and clearing all Wispr credential chunks when a real worker session closes. Fictional demo closure preserves the real account connection.
+The initial reliability candidate passed 82 unit tests, the TypeScript/Vite production build, PostgreSQL integration and the complete Chromium workflow. New checks cover complete model schemas, conservative attribution/manual review, preservation of numbers during translation, transcript-only structured replies, expired authorization and clearing all Wispr credential chunks when a real worker session closes. Fictional demo closure preserves the real account connection.
 
 A separate browser regression holds an old worker’s transcript response until after handover. Cached meeting metadata disappears, pending requests are cancelled and the late response cannot fill the next worker’s draft. Quota integration checks show denied reservations leave every counter unchanged and concurrent requests receive exactly the remaining allowance.
 
-These are synthetic checks. The hosted Neon driver transaction and the frozen nine-account first-pass Gemini challenge are pending release verification; their results will be recorded separately. The challenge was frozen before viewing responses and is not a speech benchmark.
+The hosted Neon transaction and Gemini adapter succeeded together on deployment `dpl_13gdqWCvc9CpeJ9JWMsEaeqDMSyw`. The frozen nine-account challenge scored 40/45 field decisions: 24/24 positive and 16/21 unknown decisions, with 8/9 fully matched accounts. It exposed an English other-person attribution error; the raw first-pass result is preserved. A subsequent general disownership/third-person guard and regression passed 84 unit tests. This known-case regression is not a fresh accuracy benchmark. A Hindi translation preserved 2018–2020 and null fields; opt-out and mismatched-provider consent both stayed on rules. See [the complete report](reliability-review-2026-11-29.md).
 
 ## Hosted Gemini activation - 28 November 2026
 
@@ -35,7 +35,7 @@ A fifth, mixed Hindi/English fictional account was extracted by the hosted model
 
 ## Checks
 
-- `npm test`: 82 tests passed locally, covering workflows, provider-specific consent, ownership, evidence, stale writes, recovery, referral transitions, embeddings, OAuth, private record deletion, password changes, hosted query routing, streamed MCP responses, keyless quota isolation, broader fictional fixtures and 17 synthetic matching checks.
+- `npm test`: 84 tests passed locally, covering workflows, provider-specific consent, ownership, evidence, stale writes, recovery, referral transitions, embeddings, OAuth, private record deletion, password changes, hosted query routing, streamed MCP responses, keyless quota isolation, broader fictional fixtures and 17 synthetic matching checks.
 - `npm run build`: TypeScript and Vite production build passed.
 - `npm run test:cloud`: production schema, HTTP handler and additive migration passed together on PGlite PostgreSQL 0.3.16. Includes staff roles, anonymous denial, drafts, final consent, source preservation, correction and referral cancellation.
 - `npm run test:browser`: real Chromium checks desktop/mobile flows and reports no uncaught browser exceptions. Requires PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH.

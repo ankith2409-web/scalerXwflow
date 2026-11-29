@@ -60,7 +60,7 @@ The 28 November development evaluation contains **25 typed fictional accounts**,
 | Kannada / mixed English | 10 | 23/50 (46%) | 47/50 (94%) |
 | Total | 25 | 77/125 (61.6%) | 119/125 (95.2%) |
 
-These dated development results predate the 29 November reliability changes. The [evaluation details and observed outputs](docs/extraction-evaluation.md) show the method and remaining mismatches. [Fixtures](tests/fixtures/extraction-cases.json) are included for reproduction.
+These dated development results predate the 29 November reliability changes. The [evaluation details and observed outputs](docs/extraction-evaluation.md) show the method and remaining mismatches. A separate [29 November reviewer challenge](docs/reliability-review-2026-11-29.md) records the first-pass results and the attribution defect it exposed. [Fixtures](tests/fixtures/extraction-cases.json) are included for reproduction.
 
 ## Run from source
 

@@ -85,3 +85,31 @@ test('Period translation compares supported number words without claiming semant
   assert.equal((await translateReview(original,'hi',model({...original,period:'लॉकडाउन से पहले तीन बरसात'}))).available,false);
   assert.equal((await translateReview(original,'hi',model({...original,period:'लॉकडाउन से पहले दो बरसात'}))).available,true);
 });
+
+// Regression coverage added after the frozen first-pass challenge; not held-out evidence.
+test('Explicit disownership and third-person subjects block any job verb, with own work still usable',async()=>{
+  for(const text of [
+    "This is someone else's account, not mine. She shaped tiles at Nila works in Makrana beside the market during 2014. I never worked there.",
+    'He stacked tiles at Nila works in Makrana beside the market during 2014.',
+    'They packed tiles at Nila works in Makrana beside the market during 2014.',
+    'Not my work history. Packed tiles at Nila works in Makrana beside the market during 2014.',
+  ]){
+    const result=await extractAccount(text,model({fields:{place:'Makrana',task:text.includes('shaped')?'shaped tiles':text.includes('stacked')?'stacked tiles':text.includes('Packed')?'Packed tiles':'packed tiles',period:'2014',landmark:'beside the market',alias:'Nila works'},language:'en'}));
+    assert.deepEqual(result.fields,empty());assert.equal(result.reason,'manual-review-required');assert.deepEqual(basicExtraction(text),empty());
+  }
+  const text='She shaped tiles in Makrana. I worked in Sira.';
+  const result=await extractAccount(text,model({fields:{...empty(),place:'Sira',task:'shaped tiles'},language:'en'}));
+  assert.equal(result.fields.place,'Sira');assert.equal(result.fields.task,null);
+});
+
+test('Joint-work exceptions cannot admit a third-person clause and extended family stays separate',async()=>{
+  const text='She shaped tiles in Kota while I worked with my brother in Sira.';
+  const result=await extractAccount(text,model({fields:{...empty(),place:'Kota',task:'shaped tiles'},language:'en'}));
+  assert.deepEqual(result.fields,empty());assert.equal(result.reason,'manual-review-required');
+  const source='My cousin assembled blocks in Bundi. I cut stone in Sira.';
+  const reviewed=await extractAccount(source,model({fields:{...empty(),place:'Sira',task:'assembled blocks'},language:'en'}));
+  assert.equal(reviewed.fields.place,'Sira');assert.equal(reviewed.fields.task,null);
+  for(const own of ['I worked with my aunt in Sira.','My aunt and I worked in Sira.']){
+    const kept=await extractAccount(own,model({fields:{...empty(),place:'Sira'},language:'en'}));assert.equal(kept.fields.place,'Sira');
+  }
+});
