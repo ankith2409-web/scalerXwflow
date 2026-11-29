@@ -27,14 +27,13 @@ The demo includes **43 fictional workers across 10 workplace scenarios**. Its 30
 
 </details>
 
-## User and recording guides
+## Feature guide
 
 | PDF | What it covers |
 | --- | --- |
 | [**Illustrated feature guide**](docs/guides/WorkEcho_Illustrated_Feature_Guide.pdf) | 24 pages of annotated screenshots and instructions. Worker capture and review, plus detailed staff comparisons, conflicts, shared-history search, workplace directory, file review, case ownership, referrals and access roles. |
-| [**Three-minute video recording guide**](docs/guides/WorkEcho_3_Minute_Video_Guide.pdf) | 4 pages with the read-aloud script, timings, exact clicks, recording setup and final checklist. |
 
-For staff workflows, start at **page 9** of the illustrated guide. Screenshots use fictional records from an isolated local build; hosted, local and demo access differences are labelled. Both PDFs are under 10 MB and contain selectable explanatory text.
+For staff workflows, start at **page 9** of the illustrated guide. Screenshots use fictional records from an isolated local build; hosted, local and demo access differences are labelled. The PDF is under 10 MB and contains selectable explanatory text.
 
 ## Why this matters
 
@@ -97,5 +96,4 @@ The interface uses React/TypeScript; the backend uses Node.js with SQLite locall
 - [Architecture, integrations and configuration](docs/architecture.md)
 - [Verification, regression coverage and limitations](docs/verification.md)
 - [Operations and staff setup](docs/operations.md)
-- [Demo recording guide](docs/demo-runbook.md)
 - [Configuration example](.env.example), [schema](database/workecho.sql) and [migrations](database/migrations)
