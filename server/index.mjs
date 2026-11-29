@@ -12,6 +12,7 @@ import { interfaceLanguages, hasAIConsent } from './account.mjs';
 import { featureRequest, featureDownload } from './features.mjs';
 import {aiConfig} from './ai-config.mjs';
 import {createAIBudget} from './ai-budget.mjs';
+import {wisprDisconnectCookies} from './wispr.mjs';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const audioTypes = new Set(['audio/webm', 'audio/ogg', 'audio/mp4']);
@@ -104,6 +105,7 @@ export function createRequestHandler(db, {
         if (path === '/api/session' && method === 'DELETE') {
           if (session) db.signOut(session);
           cookie(res, '', 0, workerCookie);
+          if (workspace) for(const value of wisprDisconnectCookies())res.appendHeader('Set-Cookie',value);
           if (!workspace) cookie(res, '', 0, 'we_staff');
           return send(res, 200, { active: false });
         }

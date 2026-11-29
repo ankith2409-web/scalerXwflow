@@ -37,7 +37,7 @@ In a project described in **ICMR's 2019–20 annual report**, **12% of about 350
 
 1. Open the **worker demo** and choose **Try a fictional example**, or dictate fictional information with your installed Wispr Flow app. **One question at a time** offers guided entry.
 2. Select **Save my draft and work history**, choose sharing and optional text-assistance permissions, then **Prepare my review**. Check **place, work, approximate time, landmark and workplace/contractor name** against the original words. Confirm the job and inspect the private return card.
-3. Open the **staff demo**, select **Enter as demo staff** and inspect **Worker A / Worker B**. Record a workplace decision with a reason, then follow the simulated referral through its approval step.
+3. Open the **staff demo**, select **Enter as demo staff** and find the **Demo interview** comparison containing the job just saved. A relevant comparison requires a shared workplace clue; the fictional example has a demonstration peer. Check the original words and record a workplace decision with a reason, then follow the simulated referral through its approval step. Pre-seeded **Worker A / Worker B** examples are separate fictional cases.
 
 The interviewer operates WorkEcho alongside the worker. First-person labels represent the worker's choices: read the details and sharing options back to them before confirmation.
 
@@ -51,7 +51,7 @@ The interviewer operates WorkEcho alongside the worker. First-person labels repr
 
 The hosted app and fictional demos offer **Gemini Flash structured extraction and display translation**, with provider-specific consent, source-excerpt validation and an unknown-answer filter. AI stays optional; the app displays the available extraction mode. [Hosted configuration and enforced quotas](docs/architecture.md#gemini-configuration-and-quotas) are documented separately.
 
-The development regression set contains **25 typed fictional accounts**, including Hindi/English and Kannada/English mixtures. Each account has five expected field decisions; results use strict accepted-excerpt matching.
+The 28 November development evaluation contains **25 typed fictional accounts**, including Hindi/English and Kannada/English mixtures. Each account has five expected field decisions; results use strict accepted-excerpt matching.
 
 | Input group | Accounts | Rules: matched fields | Gemini: matched fields |
 | --- | ---: | ---: | ---: |
@@ -60,7 +60,7 @@ The development regression set contains **25 typed fictional accounts**, includi
 | Kannada / mixed English | 10 | 23/50 (46%) | 47/50 (94%) |
 | Total | 25 | 77/125 (61.6%) | 119/125 (95.2%) |
 
-The [evaluation details and observed outputs](docs/extraction-evaluation.md) show the method and remaining mismatches. [Fixtures](tests/fixtures/extraction-cases.json) are included for reproduction.
+These dated development results predate the 29 November reliability changes. The [evaluation details and observed outputs](docs/extraction-evaluation.md) show the method and remaining mismatches. [Fixtures](tests/fixtures/extraction-cases.json) are included for reproduction.
 
 ## Run from source
 

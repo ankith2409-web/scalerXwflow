@@ -10,12 +10,18 @@ const buckets=({session,ip},now)=>[
   ['provider:workecho-ai:ip:'+hash(ip),Math.floor(now/1800000),AI_LIMITS.ip],
 ].sort((a,b)=>a[0].localeCompare(b[0]));
 
-// One atomic statement, using the existing private quota table. No migration is required.
+// Acquire this lock in its own statement before AI_BUDGET_SQL, in one READ COMMITTED
+// transaction. The reservation statement then receives a fresh snapshot after any wait.
+export const AI_BUDGET_LOCK_SQL='select pg_advisory_xact_lock(1464157000,1095327745)';
+// The precheck admits all four counters or none. No schema migration is required.
 export const AI_BUDGET_SQL=`with requested as (
  select * from jsonb_to_recordset($1::jsonb) as x(key text,bucket bigint,cap integer)
+), admissible as materialized (
+ select not exists(select 1 from requested r join public.we_limits l
+ on l.key=r.key and l.bucket=r.bucket where l.uses>=r.cap) as allowed
 ), claimed as (
  insert into public.we_limits as limits(key,bucket,uses)
- select key,bucket,1 from requested order by key,bucket
+ select key,bucket,1 from requested where (select allowed from admissible) order by key,bucket
  on conflict(key,bucket) do update set uses=limits.uses+1
  where limits.uses < (select r.cap from requested r where r.key=excluded.key and r.bucket=excluded.bucket)
  returning key
@@ -27,6 +33,8 @@ export function createAIBudget({query,now=Date.now}={}){
     const rows=buckets(identity,now());let allowed;
     if(query){
       // Failure is closed: never fall back to a fresh in-memory allowance in a hosted runtime.
+      // Injected query adapters must acquire AI_BUDGET_LOCK_SQL and run this statement
+      // in the same READ COMMITTED transaction, as the Neon adapter below does.
       const result=await query(AI_BUDGET_SQL,[JSON.stringify(rows.map(([key,bucket,cap])=>({key,bucket,cap})))]);
       allowed=(result.rows??result)[0]?.allowed===true;
     }else{
@@ -41,5 +49,9 @@ export function createAIBudget({query,now=Date.now}={}){
 export async function createNeonAIBudget(connectionString=process.env.DATABASE_URL){
   if(!connectionString)throw new Error('A durable AI budget requires the database.');
   const {neon}=await import('@neondatabase/serverless');const sql=neon(connectionString);
-  return createAIBudget({query:(statement,args)=>sql.query(statement,args,{fetchOptions:{signal:AbortSignal.timeout(12000)}})});
+  return createAIBudget({query:async(statement,args)=>{
+    const results=await sql.transaction([sql.query(AI_BUDGET_LOCK_SQL,[]),sql.query(statement,args)],
+      {isolationLevel:'ReadCommitted',fetchOptions:{signal:AbortSignal.timeout(12000)}});
+    return results[1];
+  }});
 }

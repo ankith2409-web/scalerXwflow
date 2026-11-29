@@ -1,0 +1,174 @@
+{
+  "frozenAt": "2026-11-29T03:55:35.002Z",
+  "method": "Reviewer-authored typed fictional examples; first-pass only; not speech/user validation",
+  "cases": [
+    {
+      "id": "review-en-clean",
+      "language": "en",
+      "text": "I stacked sandstone blocks at Meera yard in Sira, beside the water tank, after the summer harvest.",
+      "expected": {
+        "place": [
+          "Sira"
+        ],
+        "task": [
+          "stacked sandstone blocks",
+          "I stacked sandstone blocks"
+        ],
+        "period": [
+          "after the summer harvest"
+        ],
+        "landmark": [
+          "water tank",
+          "the water tank",
+          "beside the water tank"
+        ],
+        "alias": [
+          "Meera yard"
+        ]
+      }
+    },
+    {
+      "id": "review-hi-clean",
+      "language": "hi",
+      "text": "मैंने बूंदी में सीमा शेड पर पत्थर के टुकड़े उठाए। पास में पुराना पानी का टैंक था। काम फसल कटने के बाद किया था।",
+      "expected": {
+        "place": [
+          "बूंदी",
+          "बूंदी में"
+        ],
+        "task": [
+          "पत्थर के टुकड़े उठाए"
+        ],
+        "period": [
+          "फसल कटने के बाद",
+          "फसल कटने के बाद किया था"
+        ],
+        "landmark": [
+          "पुराना पानी का टैंक",
+          "पुराना पानी का टैंक था"
+        ],
+        "alias": [
+          "सीमा शेड"
+        ]
+      }
+    },
+    {
+      "id": "review-kn-clean",
+      "language": "kn",
+      "text": "ನಾನು ಚಿತ್ರದುರ್ಗದಲ್ಲಿ ಲೀಲಾ ಯಾರ್ಡ್‌ನಲ್ಲಿ ಕಲ್ಲಿನ ತುಂಡುಗಳನ್ನು ಜೋಡಿಸುತ್ತಿದ್ದೆ. ಹತ್ತಿರ ಹಳೆಯ ನೀರಿನ ಟ್ಯಾಂಕ್ ಇತ್ತು. ಕೊಯ್ಲಿನ ನಂತರ ಕೆಲಸ ಮಾಡಿದೆ.",
+      "expected": {
+        "place": [
+          "ಚಿತ್ರದುರ್ಗದಲ್ಲಿ"
+        ],
+        "task": [
+          "ಕಲ್ಲಿನ ತುಂಡುಗಳನ್ನು ಜೋಡಿಸುತ್ತಿದ್ದೆ"
+        ],
+        "period": [
+          "ಕೊಯ್ಲಿನ ನಂತರ",
+          "ಕೊಯ್ಲಿನ ನಂತರ ಕೆಲಸ ಮಾಡಿದೆ"
+        ],
+        "landmark": [
+          "ಹಳೆಯ ನೀರಿನ ಟ್ಯಾಂಕ್",
+          "ಹಳೆಯ ನೀರಿನ ಟ್ಯಾಂಕ್ ಇತ್ತು"
+        ],
+        "alias": [
+          "ಲೀಲಾ ಯಾರ್ಡ್",
+          "ಲೀಲಾ ಯಾರ್ಡ್‌ನಲ್ಲಿ"
+        ]
+      }
+    },
+    {
+      "id": "review-en-partial",
+      "language": "en",
+      "text": "I packed tiles at Farah works in Kishangarh. I cannot remember the dates or any nearby landmark.",
+      "expected": {
+        "place": [
+          "Kishangarh"
+        ],
+        "task": [
+          "packed tiles",
+          "I packed tiles"
+        ],
+        "period": null,
+        "landmark": null,
+        "alias": [
+          "Farah works"
+        ]
+      }
+    },
+    {
+      "id": "review-hi-partial",
+      "language": "hi",
+      "text": "मैं नागौर में इमरान शेड पर पत्थर छांटता था। काम कब किया और पास में क्या था, याद नहीं है।",
+      "expected": {
+        "place": [
+          "नागौर",
+          "नागौर में"
+        ],
+        "task": [
+          "पत्थर छांटता था"
+        ],
+        "period": null,
+        "landmark": null,
+        "alias": [
+          "इमरान शेड"
+        ]
+      }
+    },
+    {
+      "id": "review-kn-partial",
+      "language": "kn",
+      "text": "ನಾನು ಸಿರಾದಲ್ಲಿ ಫರಾ ಶೆಡ್‌ನಲ್ಲಿ ಕಲ್ಲುಗಳನ್ನು ವಿಂಗಡಿಸುತ್ತಿದ್ದೆ. ಕೆಲಸದ ಸಮಯ ಮತ್ತು ಹತ್ತಿರದ ಗುರುತು ನೆನಪಿಲ್ಲ.",
+      "expected": {
+        "place": [
+          "ಸಿರಾದಲ್ಲಿ"
+        ],
+        "task": [
+          "ಕಲ್ಲುಗಳನ್ನು ವಿಂಗಡಿಸುತ್ತಿದ್ದೆ"
+        ],
+        "period": null,
+        "landmark": null,
+        "alias": [
+          "ಫರಾ ಶೆಡ್",
+          "ಫರಾ ಶೆಡ್‌ನಲ್ಲಿ"
+        ]
+      }
+    },
+    {
+      "id": "review-en-other",
+      "language": "en",
+      "text": "This is my aunt's account, not mine. She shaped tiles at Nila works in Makrana, beside the market, during 2014. I never worked there.",
+      "expected": {
+        "place": null,
+        "task": null,
+        "period": null,
+        "landmark": null,
+        "alias": null
+      }
+    },
+    {
+      "id": "review-hi-other",
+      "language": "hi",
+      "text": "यह मेरी चाची का काम है, मेरा नहीं। उन्होंने मकराना में नीला शेड पर बाजार के पास 2014 में पत्थर घिसे। मैंने वहाँ कभी काम नहीं किया।",
+      "expected": {
+        "place": null,
+        "task": null,
+        "period": null,
+        "landmark": null,
+        "alias": null
+      }
+    },
+    {
+      "id": "review-kn-other",
+      "language": "kn",
+      "text": "ಇದು ನನ್ನ ಅತ್ತೆಯ ಕೆಲಸದ ವಿವರ, ನನ್ನದಲ್ಲ. ಅವರು ಮಕರಾನಾದಲ್ಲಿ ಮಾರುಕಟ್ಟೆಯ ಬಳಿ ನೀಲಾ ಶೆಡ್‌ನಲ್ಲಿ 2014ರಲ್ಲಿ ಕಲ್ಲುಗಳನ್ನು ಪಾಲಿಶ್ ಮಾಡುತ್ತಿದ್ದರು. ನಾನು ಅಲ್ಲಿ ಕೆಲಸ ಮಾಡಿಲ್ಲ.",
+      "expected": {
+        "place": null,
+        "task": null,
+        "period": null,
+        "landmark": null,
+        "alias": null
+      }
+    }
+  ]
+}

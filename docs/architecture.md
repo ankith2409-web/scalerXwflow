@@ -28,7 +28,7 @@ Dictation happens in the installed Wispr Flow client. WorkEcho receives inserted
 
 The hosted Notetaker import uses OAuth with PKCE and the official Wispr MCP server. OAuth tokens are encrypted in HttpOnly cookies and never exposed to browser JavaScript. The client handles JSON and streamed SSE replies, matches RPC identifiers, bounds response size and preserves provider failures. A transcript is imported only after the user selects a meeting.
 
-Public metadata discovery and provider-double tests have passed. Real-account authorization and authenticated transcript import remain unverified end to end. Account connections are disabled in the fictional demo. See [verification](verification.md) for the distinction between synthetic and provider checks.
+Public metadata discovery and provider-double tests have passed. The owner reported successful real-account Notetaker import on 29 November 2026; this was not independently recorded. Account connections are disabled in the fictional demo. See [verification](verification.md) for the distinction between synthetic and provider checks.
 
 ## Text models
 
@@ -42,7 +42,7 @@ Legacy OpenAI extraction/translation and embedding adapters remain available as 
 
 Local/Docker startup remains keyless. Hosted activation requires an explicit operator decision, WORKECHO_AI_ENABLED=1, WORKECHO_AI_PROVIDER=gemini, a sensitive server-side GEMINI_API_KEY and GEMINI_MODEL=gemini-3.5-flash-lite. The fictional hosted demo additionally requires WORKECHO_DEMO_AI_ENABLED=1 and Neon. A prepared credential alone does not activate processing.
 
-Before a provider request, one atomic database statement reserves all four allowances in the existing private we_limits table:
+Before a provider request, a READ COMMITTED transaction first obtains a project advisory lock, then checks and reserves all four allowances together in the existing private we_limits table:
 
 | Scope | Maximum |
 | --- | ---: |
@@ -51,7 +51,7 @@ Before a provider request, one atomic database statement reserves all four allow
 | Worker session per UTC day | 10 reservations |
 | Client address per fixed 30-minute window | 25 reservations |
 
-The total counter has no automatic reset. Server input is bounded to 12,000 characters and output to 1,800 tokens. Counters contain hashed session/address identifiers and counts, not worker text. Failed reservations/provider requests may consume allowance conservatively. Database errors fail closed before model access. No schema migration is needed. These are application request limits, not a change to the provider account's billing settings.
+The total counter has no automatic reset. Server input is bounded to 12,000 characters and output to 1,800 tokens. Counters contain hashed session/address identifiers and counts, not worker text. Denied reservations change none of the four counters. An admitted request can consume allowance even when its later provider request fails. Database errors fail closed before model access. No schema migration is needed. These are application request limits, not a change to the provider account's billing settings.
 
 The owner enabled Gemini in the hosted app and fictional demos on 28 November 2026. Live checks verified four fictional extraction samples and one display translation; opt-out and mismatched-provider permission stayed on rules. Worker opt-in and all request caps remain enforced. [Verification](verification.md) distinguishes these smoke checks from the development evaluation and real-device voice testing.
 
