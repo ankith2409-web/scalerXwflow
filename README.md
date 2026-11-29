@@ -27,6 +27,15 @@ The demo includes **43 fictional workers across 10 workplace scenarios**. Its 30
 
 </details>
 
+## User and recording guides
+
+| PDF | What it covers |
+| --- | --- |
+| [**Illustrated feature guide**](docs/guides/WorkEcho_Illustrated_Feature_Guide.pdf) | 24 pages of annotated screenshots and instructions. Worker capture and review, plus detailed staff comparisons, conflicts, shared-history search, workplace directory, file review, case ownership, referrals and access roles. |
+| [**Three-minute video recording guide**](docs/guides/WorkEcho_3_Minute_Video_Guide.pdf) | 4 pages with the read-aloud script, timings, exact clicks, recording setup and final checklist. |
+
+For staff workflows, start at **page 9** of the illustrated guide. Screenshots use fictional records from an isolated local build; hosted, local and demo access differences are labelled. Both PDFs are under 10 MB and contain selectable explanatory text.
+
 ## Why this matters
 
 WorkEcho is designed for workers whose jobs may be remembered through a contractor's nickname, a railway crossing or a monsoon rather than formal employment records. Preserving those details helps a field team connect accounts and arrange consented follow-up.
@@ -36,7 +45,7 @@ In a project described in **ICMR's 2019–20 annual report**, **12% of about 350
 ## Try it in three steps
 
 1. Open the **worker demo** and choose **Try a fictional example**, or dictate fictional information with your installed Wispr Flow app. **One question at a time** offers guided entry.
-2. Select **Save my draft and work history**, choose sharing and optional text-assistance permissions, then **Prepare my review**. Check **place, work, approximate time, landmark and workplace/contractor name** against the original words. Confirm the job and inspect the private return card.
+2. Select **Save my draft and work history**, choose sharing and optional text-assistance permissions, then **Prepare my review**. Check **place, work, approximate time, landmark and workplace/contractor name** against the original words. Confirm the job and inspect its saved original words.
 3. Open the **staff demo**, select **Enter as demo staff** and find the **Demo interview** comparison containing the job just saved. A relevant comparison requires a shared workplace clue; the fictional example has a demonstration peer. Check the original words and record a workplace decision with a reason, then follow the simulated referral through its approval step. Pre-seeded **Worker A / Worker B** examples are separate fictional cases.
 
 The interviewer operates WorkEcho alongside the worker. First-person labels represent the worker's choices: read the details and sharing options back to them before confirmation.
