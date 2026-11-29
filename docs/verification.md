@@ -1,6 +1,16 @@
 # WorkEcho verification — 28 November 2026
 
-Hosted AI is controlled by the runtime feature flags documented in architecture. The Gemini adapter has been checked with 25 real provider responses on typed fictional fixtures; see [the evaluation](extraction-evaluation.md). Flow dictation was confirmed working by the project owner on 28 November 2026. Authenticated Notetaker import is a separate, still-pending real-account check.
+Hosted AI is controlled by the runtime feature flags documented in architecture. The Gemini adapter has been checked with 25 real provider responses on typed fictional fixtures; see [the evaluation](extraction-evaluation.md). Flow dictation was confirmed working by the project owner on 28 November 2026. The project owner also reported successful authenticated Notetaker import on 29 November 2026. This is an owner-reported real-account result; no independent session recording was captured.
+
+## Reliability review - 29 November 2026
+
+The owner reported successful authenticated Notetaker import on this date. This resolves the owner-side account check; it is not an independently recorded demonstration or multilingual accuracy result.
+
+The current local release passed 82 unit tests, the TypeScript/Vite production build, PostgreSQL integration and the complete Chromium workflow. New checks cover complete model schemas, conservative attribution/manual review, preservation of numbers during translation, transcript-only structured replies, expired authorization and clearing all Wispr credential chunks when a real worker session closes. Fictional demo closure preserves the real account connection.
+
+A separate browser regression holds an old worker’s transcript response until after handover. Cached meeting metadata disappears, pending requests are cancelled and the late response cannot fill the next worker’s draft. Quota integration checks show denied reservations leave every counter unchanged and concurrent requests receive exactly the remaining allowance.
+
+These are synthetic checks. The hosted Neon driver transaction and the frozen nine-account first-pass Gemini challenge are pending release verification; their results will be recorded separately. The challenge was frozen before viewing responses and is not a speech benchmark.
 
 ## Hosted Gemini activation - 28 November 2026
 
@@ -14,7 +24,7 @@ A fifth, mixed Hindi/English fictional account was extracted by the hosted model
 | --- | --- | --- |
 | Final consent frozen at intake | Confirm atomically writes the final comparison and outreach choices | SQLite and PostgreSQL forward/reverse consent tests; browser back-edit regression |
 | Natural stories yielded empty forms | Bounded natural-text extraction plus a five-question manual route | Natural English example yields five exact excerpts; Hindi/Kannada label tests |
-| Wispr onboarding unclear | Setup guide, actual focus action, Notetaker connection states; no substitute microphone | Browser guide/focus check; OAuth PKCE/forgery tests; real provider sign-in not verified |
+| Wispr onboarding unclear | Setup guide, actual focus action, Notetaker connection states; no substitute microphone | Browser guide/focus check; OAuth PKCE/forgery tests; owner-reported authenticated import on 29 November |
 | Full original story lost | Separate immutable source stored alongside confirmed fields and meeting reference | Source survives reload, correction and export; invented evidence rejected |
 | Reload or new-job data loss | Opt-in server drafts, serialized writes, version checks and discard guard | Browser reload, second-tab conflict, reload-current-draft and save-consent withdrawal |
 | English-only capture and difficult recovery | English/Hindi/Kannada worker UI, local device readback, downloadable return card and code rotation | Browser language switches and recovery; actual device voices and native-speaker review still needed |
@@ -25,7 +35,7 @@ A fifth, mixed Hindi/English fictional account was extracted by the hosted model
 
 ## Checks
 
-- `npm test`: 58 tests passed locally, covering workflows, provider-specific consent, ownership, evidence, stale writes, recovery, referral transitions, embeddings, OAuth, private record deletion, password changes, hosted query routing, streamed MCP responses, keyless quota isolation, broader fictional fixtures and 17 synthetic matching checks.
+- `npm test`: 82 tests passed locally, covering workflows, provider-specific consent, ownership, evidence, stale writes, recovery, referral transitions, embeddings, OAuth, private record deletion, password changes, hosted query routing, streamed MCP responses, keyless quota isolation, broader fictional fixtures and 17 synthetic matching checks.
 - `npm run build`: TypeScript and Vite production build passed.
 - `npm run test:cloud`: production schema, HTTP handler and additive migration passed together on PGlite PostgreSQL 0.3.16. Includes staff roles, anonymous denial, drafts, final consent, source preservation, correction and referral cancellation.
 - `npm run test:browser`: real Chromium checks desktop/mobile flows and reports no uncaught browser exceptions. Requires PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH.
@@ -42,7 +52,7 @@ Additional exploratory checks exercised guided capture with Kannada text and esc
 
 Axe-core 4.14.0 reported zero automatic WCAG-tagged violations across five sampled states: capture, review, saved history, staff comparisons and referrals. One staff ARIA item required manual review. This is a sampled automated result, not a WCAG conformance certification. No uncaught application exceptions occurred in the exploratory browser run; network failures during fault injection were intentional.
 
-These checks used Windows Chromium and isolated synthetic data. Real production worker records were not modified. Safari, Firefox, physical phones, screen readers, sustained load, backup restoration, real-account Wispr import and target-worker usability remain unverified.
+These checks used Windows Chromium and isolated synthetic data. Real production worker records were not modified. Safari, Firefox, physical phones, screen readers, sustained load, backup restoration and target-worker usability remain unverified.
 
 ## Known issues
 
@@ -56,7 +66,7 @@ These regressions are now in the committed browser suite. Gemini tests also veri
 ### Remaining validation and operational work
 
 - Flow dictation works according to the project owner's device report. The automated checks prove field focus/readiness; they do not independently measure that recording.
-- Authenticated Notetaker import, a real-device demonstration video and a three-person usability test still need the intended account and human participants.
+- Authenticated Notetaker import works according to the owner’s 29 November test. A recorded end-to-end demonstration and a three-person usability test remain outstanding.
 - The Gemini credential is sensitive server configuration. Hosted extraction and translation are enabled with per-worker opt-in and durable caps; the evaluation and activation smoke checks used fictional input separately from production worker data.
 - Cross-browser/physical-device, screen-reader, sustained-load and backup-restoration validation remains outstanding.
 
@@ -68,6 +78,6 @@ The migration audit installs 004 against a pre-feature schema seeded with fictio
 
 Managed Windows browser profiles may need an explicit writable profile root: set WORKECHO_BROWSER_PROFILE_ROOT to a local temporary directory. The complete workflow passed locally with this setting and no offline skips. Linux CI uses its normal temporary directory and runs the same complete workflow.
 
-The app is a working prototype. It does not guarantee every spoken language, perfect extraction, a verified shared workplace, medical diagnosis or automated outreach. Basic parsing is deliberately limited; unknown details require review. Worker UI supports three languages; staff UI uses English. Authenticated Wispr Notetaker import and target-worker usability still need real-account/human testing; Flow dictation is separately confirmed by the owner. Gemini extraction and translation require separate opt-in and never replace confirmation or access controls. OpenAI embedding ranking remains disabled.
+The app is a working prototype. It does not guarantee every spoken language, perfect extraction, a verified shared workplace, medical diagnosis or automated outreach. Basic parsing is deliberately limited; unknown details require review. Worker UI supports three languages; staff UI uses English. The owner separately confirmed Flow dictation and authenticated Notetaker import; target-worker usability still needs human testing. Gemini extraction and translation require separate opt-in and never replace confirmation or access controls. OpenAI embedding ranking remains disabled.
 
 Hosted fictional demo snapshots are encrypted and stored in a private sandbox table, separate from real worker records, with a 30-minute expiry and bounded capacity. Small keyless hosted demos can use encrypted cookies. Staff search covers all shared histories with pagination; comparison review covers the latest 200 records. Optional model ranking considers up to 40 records with both AI and comparison permission. Earlier records can lack the full source because the old app did not store it. The matching suite uses curated synthetic cases, not a real-worker accuracy benchmark. Forgotten staff-password recovery, whole-account deletion, offline confirmation/outreach, backup-restore rehearsal and alert routing remain outstanding; see docs/operations.md.

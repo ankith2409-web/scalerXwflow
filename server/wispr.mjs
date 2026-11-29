@@ -6,6 +6,9 @@ import {readMcpResponse} from './mcp-response.mjs';
 const server = 'https://api.wisprflow.ai/connect/mcp';
 const random = () => randomBytes(32).toString('base64url');
 const digest = value => createHash('sha256').update(value).digest('base64url');
+// Also used by worker sign-out: an interviewer must not leave an account on a shared device.
+export const wisprDisconnectCookies = () => [0,1,2].map(i => 'we_wispr_'+i+'=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0')
+  .concat('we_wispr_pending=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0');
 function trusted(value) {
   const url = new URL(value);
   if (url.protocol !== 'https:' || !/(^|\.)wisprflow\.(ai|com)$/.test(url.hostname) || url.username || url.password) throw new RequestError(503,'Wispr returned an unsupported authorization address.');
@@ -33,6 +36,7 @@ export async function discoverWispr(fetcher=fetch){
   if(metadata.resource&&metadata.resource!==server)throw new RequestError(503,'Wispr returned an unexpected resource.');
   const issuer=new URL(trusted(metadata.authorization_servers?.[0]));
   const configuration=await read(issuer.origin+'/.well-known/oauth-authorization-server'+issuer.pathname.replace(/\/$/,''));
+  if(configuration.issuer && trusted(configuration.issuer)!==issuer.href)throw new RequestError(503,'Wispr returned an unexpected authorization issuer.');
   return {authorization:trusted(configuration.authorization_endpoint),token:trusted(configuration.token_endpoint),registration:trusted(configuration.registration_endpoint)};
 }
 export function createWisprHandler({ secret, origin, fetcher=fetch }={}) {
@@ -73,12 +77,12 @@ export function createWisprHandler({ secret, origin, fetcher=fetch }={}) {
       if(!key)throw new RequestError(503,'Wispr account connection is not configured. You can still import transcript text.');
       if(request.method!=='GET'&&request.headers.get('origin')!==origin)throw new RequestError(403,'Open WorkEcho to connect your account.');
       if(route==='/api/wispr/disconnect'&&request.method==='POST'){
-        for(let i=0;i<3;i++)set('we_wispr_'+i,'',0);return respond({connected:false});
+        for(const cookie of wisprDisconnectCookies())headers.append('Set-Cookie',cookie);return respond({connected:false});
       }
       if(route==='/api/wispr/connect'&&request.method==='POST'){
         const endpoints=await discovery(),redirect=origin+'/api/wispr/callback';
         const client=await fetchJson(endpoints.registration,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({client_name:'WorkEcho',redirect_uris:[redirect],grant_types:['authorization_code'],response_types:['code'],token_endpoint_auth_method:'none'})});
-        if(typeof client.client_id!=='string')throw new RequestError(503,'Wispr did not register this app.');
+        if(typeof client.client_id!=='string'||!client.client_id.trim())throw new RequestError(503,'Wispr did not register this app.');
         const state=random(),verifier=random();
         const pending=seal({state,verifier,client:client.client_id,token:endpoints.token,expires:Date.now()+600000},key);
         if(pending.length>3500)throw new RequestError(503,'Wispr authorization metadata is too large.');
@@ -93,8 +97,10 @@ export function createWisprHandler({ secret, origin, fetcher=fetch }={}) {
         if(!pending||pending.expires<Date.now()||!/^[\w-]{43}$/.test(state)||state.length!==pending.state.length||!timingSafeEqual(Buffer.from(state),Buffer.from(pending.state)))throw new RequestError(400,'Wispr authorization expired. Reopen WorkEcho and connect again.');
         const code=url.searchParams.get('code');if(!code)throw new RequestError(400,'Wispr authorization was declined.');
         const result=await fetchJson(pending.token,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'authorization_code',code,client_id:pending.client,redirect_uri:origin+'/api/wispr/callback',code_verifier:pending.verifier,resource:server})});
-        if(typeof result.access_token!=='string')throw new RequestError(503,'Wispr did not return an access token.');
-        const lifetime=Math.min(3600,Number(result.expires_in)||3600);
+        if(typeof result.access_token!=='string'||!result.access_token.trim()||(result.token_type&&result.token_type.toLowerCase()!=='bearer'))throw new RequestError(503,'Wispr did not return a supported access token.');
+        const seconds=result.expires_in===undefined?3600:Number(result.expires_in);
+        if(!Number.isFinite(seconds)||seconds<=0)throw new RequestError(503,'Wispr returned an expired access token.');
+        const lifetime=Math.min(3600,Math.floor(seconds));
         const value=seal({access:result.access_token,expires:Date.now()+lifetime*1000},key);
         if(value.length>9000)throw new RequestError(503,'Wispr returned credentials larger than this app supports.');
         for(let i=0;i<3;i++)set('we_wispr_'+i,value.slice(i*3000,(i+1)*3000),lifetime);
@@ -106,15 +112,16 @@ export function createWisprHandler({ secret, origin, fetcher=fetch }={}) {
       if(Number(request.headers.get('content-length'))>4096)throw new RequestError(413,'Search text is too long.');
       const raw=await request.text();if(raw.length>4096)throw new RequestError(413,'Search text is too long.');
       let data;try{data=JSON.parse(raw);}catch{throw new RequestError(400,'Invalid request.');}
+      if(!data||typeof data!=='object'||Array.isArray(data))throw new RequestError(400,'Invalid request.');
       if(route==='/api/wispr/meetings'){
         if(typeof data.query!=='string'||data.query.length>150)throw new RequestError(400,'Enter a short meeting search.');
         return respond(await mcp(auth.access,'search_meetings',{query:data.query,limit:10}));
       }
       if(route==='/api/wispr/transcript'){
-        if(typeof data.meeting_id!=='string'||data.meeting_id.length>200)throw new RequestError(400,'Choose a meeting.');
+        if(typeof data.meeting_id!=='string'||!data.meeting_id.trim()||data.meeting_id.length>200)throw new RequestError(400,'Choose a meeting.');
         return respond(await mcp(auth.access,'get_meeting',{meeting_id:data.meeting_id,view_content:{char_limit:1000},view_transcript:{char_limit:12000}}));
       }
       throw new RequestError(404,'Page not found.');
-    }catch(error){return respond({error:error.status?error.message:'Wispr connection could not be completed. Import your transcript as text.'},error.status??503);}
+    }catch(error){if(error.status===401)for(const cookie of wisprDisconnectCookies())headers.append('Set-Cookie',cookie);return respond({error:error.status?error.message:'Wispr connection could not be completed. Import your transcript as text.'},error.status??503);}
   };
 }

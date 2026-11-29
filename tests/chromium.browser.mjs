@@ -56,7 +56,7 @@ try{
   await checkWidths('Worker capture');
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
   await pause(400);
-  const desktopShot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});await writeFile(resolve('.qa-desktop.png'),Buffer.from(desktopShot.data,'base64'));
+  const desktopShot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});await writeFile(join(profileRoot,'workecho-qa-desktop-'+process.pid+'.png'),Buffer.from(desktopShot.data,'base64'));
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   for(const language of ['hi','kn','en']){
     await evaluate(`{ const s=document.querySelector('select');s.value=${JSON.stringify(language)};s.dispatchEvent(new Event('change',{bubbles:true})); }`);
@@ -66,6 +66,7 @@ try{
   }
   await click('Use Wispr Flow');await wait(`document.querySelector('dialog[open]')`);await evaluate(`document.querySelector('dialog .v2-primary').click()`);
   await wait(`document.activeElement.id==='work-account'`);
+  assert.ok(await evaluate(`document.querySelector('[data-testid="flow-ready"]')?.textContent.includes('Answer field ready for Wispr Flow')`),'Flow setup prepares and explains the real input field');
   const story='I cut stone slabs at Raju shed near the railway crossing in Jodhpur for two monsoons before lockdown.';
   await fill('#work-account',story);await evaluate(`document.querySelector('#allow-matching').click();document.querySelector('#consent-save').click()`);
   await wait(`document.querySelector('.v2-draft-status.saved')`);
@@ -107,7 +108,7 @@ try{
   assert.equal(await evaluate(`Array.from(document.querySelectorAll('.v2-review input')).filter(e=>e.value).length`),5);
   assert.equal(await evaluate('document.documentElement.scrollWidth'),390);
   const screenshot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});
-  const screenshotPath=resolve('.qa-mobile.png');await writeFile(screenshotPath,Buffer.from(screenshot.data,'base64'));
+  const screenshotPath=join(profileRoot,'workecho-qa-mobile-'+process.pid+'.png');await writeFile(screenshotPath,Buffer.from(screenshot.data,'base64'));
   await click('Back to my story');await wait(`document.querySelector('#allow-matching')`);await evaluate(`document.querySelector('#allow-matching').click()`);
   await click('Prepare my review');await wait(`document.querySelector('#field-place')`);await click('Confirm and save this job');
   await wait(`document.querySelector('.v2-records h2')?.textContent==='Jodhpur'`);
@@ -137,7 +138,19 @@ try{
   assert.equal(await evaluate(`document.querySelector('input[id$="start"]').value`),editedYear,'Attachment reload preserves unsaved dates');
   await click('Correct details');await wait(`document.querySelector('#field-task')`);await fill('#field-task',' and polished');await click('Confirm and save this job');
   await wait(`document.querySelector('.v2-records h2')`);rows=await api('/api/history');assert.equal(rows[0].source.text,story);assert.equal(rows[0].version,2);
+  // An old operator's cached meeting titles must not survive a worker handover.
+  await send('Page.navigate',{url:origin});await wait(`document.querySelector('#work-account')`);
+  let fakeWisprConnected=true,heldTranscript=null;
+  const fakeMeetingTitle='Fictional private meeting from previous operator';
+  const fakeWispr=({data})=>{const e=JSON.parse(data);if(e.method!=='Fetch.requestPaused')return;const url=new URL(e.params.request.url);if(url.pathname.endsWith('/transcript')){heldTranscript=e.params.requestId;return;}const body=url.pathname.endsWith('/status')?{available:true,connected:fakeWisprConnected}:{structuredContent:{meetings:[{id:'synthetic-private-meeting',title:fakeMeetingTitle}]}};void send('Fetch.fulfillRequest',{requestId:e.params.requestId,responseCode:200,responseHeaders:[{name:'Content-Type',value:'application/json'}],body:Buffer.from(JSON.stringify(body)).toString('base64')});};
+  socket.addEventListener('message',fakeWispr);await send('Fetch.enable',{patterns:[{urlPattern:'*/api/wispr/*',requestStage:'Request'}]});
+  await evaluate(`Array.from(document.querySelectorAll('.v2-tabs button')).find(b=>b.textContent.includes('Notetaker')).click()`);await wait(`document.querySelector('#wispr-query')`);await fill('#wispr-query','Fictional');await click('Search meetings');await wait(`document.querySelector('.wispr-connect').textContent.includes(${JSON.stringify(fakeMeetingTitle)})`);
+  await click(fakeMeetingTitle);for(let i=0;i<100&&!heldTranscript;i++)await pause(20);assert.ok(heldTranscript,'A transcript request is held during worker handover');
+  fakeWisprConnected=false;
   await click('Start a different worker');await wait(`document.querySelector('dialog[open]')`);await evaluate(`document.querySelector('dialog input[type="checkbox"]').click()`);await click('Close and start another worker');
+  await wait(`document.querySelector('.wispr-connect')&&!document.querySelector('#wispr-query')`);assert.equal(await evaluate(`document.body.textContent.includes(${JSON.stringify(fakeMeetingTitle)})`),false,'Previous Wispr meeting metadata disappears on identity change');
+  await send('Fetch.fulfillRequest',{requestId:heldTranscript,responseCode:200,responseHeaders:[{name:'Content-Type',value:'application/json'}],body:Buffer.from(JSON.stringify({structuredContent:{transcript:'Fictional previous worker: I cut stone in Jodhpur.'}})).toString('base64')}).catch(()=>{});await pause(250);assert.equal(await evaluate("document.querySelector('#work-account').value"),'','A late transcript cannot populate the next worker draft');
+  await send('Fetch.disable');socket.removeEventListener('message',fakeWispr);
   await wait(`!document.querySelector('dialog[open]')`);await click('My work history');await wait(`document.querySelector('.v2-empty')`);assert.equal((await api('/api/session')).active,false);
   await send('Page.navigate',{url:origin+'/#recovery='+code});await wait(`document.querySelector('#restore-code')?.value===${JSON.stringify(code)}`);assert.equal(await evaluate('location.hash'),'');await click('Reopen my history');await wait(`document.querySelector('.v2-records h2')?.textContent==='Jodhpur'`);
   await send('Page.reload');await wait(`document.querySelector('.v2-records h2')?.textContent==='Jodhpur'`);
@@ -181,6 +194,11 @@ try{
     assert.equal(legacyMethod,'rules');assert.equal(aiQuotaCalls,0,'An old provider permission cannot reserve Gemini inference');
     await click('Prepare my review');await wait(`document.querySelector('#field-place')`);assert.equal(aiQuotaCalls,1);
     assert.equal(await evaluate(`document.querySelector('#field-place').value`),'Jodhpur');assert.ok(await evaluate(`document.querySelector('.v2-message').textContent.includes('AI usage limit reached')`));assert.ok(await evaluate(`document.querySelector('.v2-method').textContent.includes('Suggested from your text')`));
+    await click('Back to my story');await evaluate(`{const e=document.querySelector('#work-account');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(e,'');e.dispatchEvent(new Event('input',{bubbles:true}));}`);await fill('#work-account','My brother cut stone in Jodhpur. I worked in Mysuru.');await wait(`document.querySelector('.v2-draft-status.saved')`);await click('Prepare my review');await wait(`document.querySelector('#field-place')`);
+    assert.ok(await evaluate(`document.querySelector('.v2-message').textContent.includes('Some details need manual review')`));
+    assert.notEqual(await evaluate(`document.querySelector('#field-place').value`),'Jodhpur');assert.equal(await evaluate(`document.querySelector('#field-task').value`),'');
+    assert.equal(await evaluate(`document.querySelector('.v2-review blockquote').textContent`),'My brother cut stone in Jodhpur. I worked in Mysuru.');
+    await fill('#field-place','Mysuru');await click('Confirm and save this job');await wait(`fetch('/api/history').then(r=>r.json()).then(rows=>rows.length===1&&rows[0].fields.place==='Mysuru')`);
   }finally{await send('Page.navigate',{url:'about:blank'});await new Promise(resolve=>aiServer.close(resolve));}
   assert.deepEqual(errors,[]);
   console.log('Chromium passed: languages, keyboard skip navigation, five responsive widths across capture/review/history/staff, mobile comparison focus, Flow readiness, private QR round trip, lost-response retry without duplicate saves, encrypted offline reload/unlock/reconnect, timeline dates, private attachment upload, printable PDF, source-preserving correction, recovery, workplace directory/link, case assignment, retry-safe uploads, preserved unsaved metadata, Gemini consent/quota fallback and no browser exceptions.'+(skipOfflineReload?' Offline reload was explicitly skipped in this environment.':''));

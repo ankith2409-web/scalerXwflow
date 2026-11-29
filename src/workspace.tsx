@@ -8,6 +8,7 @@ import { useWorkspace } from './workspace/useWorkspace';
 import { privacyCopy } from './workspace/privacy-copy';
 import {designCopy} from './workspace/design-copy';
 import {aiCopy} from './workspace/ai-copy';
+import {reviewCopy} from './workspace/review-copy';
 import {PrintHost,showPrint} from './features/print';
 import {featureCopy} from './features/copy';
 import {DeviceDraft} from './features/DeviceDraft';
@@ -101,7 +102,7 @@ function Workspace() {
         {w.page === 'capture' && <>
           <div className="v2-capture-layout">
           <section className="v2-capture-panel" aria-busy={w.busy}>
-            <div className="v2-section-title"><h2>{t.capture}</h2><button className="v2-outline" onClick={() => setDialog('flow')}><Mic size={17}/>{t.flow}</button></div>
+            <div className="v2-section-title"><h2>{t.capture}</h2><button className="v2-outline" disabled={w.busy} onClick={() => setDialog('flow')}><Mic size={17}/>{t.flow}</button></div>
             <p className="v2-ai-status" data-testid="ai-status">{w.session?.analysisAvailable?<><span className="v2-status-dot"/>{a.available} · {provider}</>:a.basic}</p>
             <div className="v2-tabs" role="group" aria-label={t.capture}>
               <button disabled={w.busy} aria-pressed={d.mode === 'story' && !notetaker} onClick={() => void switchMode('story')}>{t.story}</button>
@@ -109,7 +110,7 @@ function Workspace() {
               <button disabled={w.busy || demo} aria-pressed={notetaker} onClick={() => { setNotetaker(true); w.update({ mode: 'story' }); }}>{t.notetaker}</button>
             </div>
             <fieldset disabled={w.busy} className="v2-input-area">
-            {notetaker && <Suspense fallback={<Skeleton label={t.loading} kind="form"/>}><WisprImport language={d.language} onImport={(text, meetingId) => { w.update({ source: { ...d.source, text, kind: 'wispr-notetaker', meetingId } }); setNotetaker(false); }}/></Suspense>}
+            {notetaker && <Suspense fallback={<Skeleton label={t.loading} kind="form"/>}><WisprImport key={w.session?.workerId??'unassigned'} language={d.language} onImport={(text, meetingId) => { w.update({ source: { ...d.source, text, kind: 'wispr-notetaker', meetingId } }); setNotetaker(false); }}/></Suspense>}
             {d.mode === 'guided' ? <>
               <p className="v2-eyebrow">{d.step + 1} / 5 · {t.fields[d.step]}</p>
               <label className="v2-question" htmlFor="work-account">{t.questions[d.step]}</label><p className="v2-muted">{t.hints[d.step]}</p>
@@ -119,7 +120,7 @@ function Workspace() {
               </div>
             </> : <><label htmlFor="work-account" className="v2-field-label">{t.account}</label><textarea ref={editor} id="work-account" rows={5} maxLength={12000} value={d.source.text} placeholder={t.placeholder} onChange={e => w.update({ source: { ...d.source, text: e.target.value, analysis: 'manual' } })}/><span className="v2-char-count">{d.source.text.length.toLocaleString()} / 12,000</span></>}
             </fieldset>
-            <p className="v2-flow-hint"><AudioLines size={18}/>{t.flowShort}</p>
+            <p className="v2-flow-hint"><AudioLines size={18}/>{d.source.kind==='wispr-dictation'?<span role="status" data-testid="flow-ready">{reviewCopy(d.language).flowReady}</span>:t.flowShort}</p>
             <details className="v2-help"><summary>{t.flow}</summary><p>{t.flowHelp}</p><p>{t.languageNote}</p></details>
             {d.source.kind === 'example' && <p className="v2-example-mark">{t.exampleMark}</p>}
             {!w.hasContent && <button className="v2-text" disabled={w.busy} onClick={() => w.update({ mode: 'story', source: { ...d.source, text: t.exampleText, kind: 'example' } })}>{t.example}</button>}

@@ -5,6 +5,7 @@ import { messages } from './i18n';
 import {clearVault,type DeviceSnapshot,type DraftAttempt} from '../features/vault';
 import {featureCopy} from '../features/copy';
 import {aiCopy} from './ai-copy';
+import {reviewCopy} from './review-copy';
 
 export function useWorkspace() {
   const initialLanguage = (): Locale => { try { const v = localStorage.getItem('workecho-language'); return v === 'hi' || v === 'kn' ? v : 'en'; } catch { return 'en'; } };
@@ -116,10 +117,11 @@ export function useWorkspace() {
     if(!navigator.onLine){const next={...latest.current,page:'review' as const};latest.current=next;setData(next);go('review');setNotice(featureCopy(next.language).offlineReady);return;}
     const id = await ensureIntake(); let next = { ...latest.current, page: 'review' as const };
     if (next.mode === 'story') {
-      const result = await request<{ fields: DraftData['fields']; evidence: DraftData['evidence']; method: 'model' | 'rules'; reason: string | null; language: string | null }>('/api/intakes/' + id + '/extract', jsonPost({ transcript: next.source.text, allowAI: allowsProvider(next.source, session?.aiProvider), aiProvider: next.source.aiProvider }));
+      const result = await request<{ fields: DraftData['fields']; evidence: DraftData['evidence']; method: 'model' | 'rules'; reason: string | null; fallbackReason?: string | null; language: string | null }>('/api/intakes/' + id + '/extract', jsonPost({ transcript: next.source.text, allowAI: allowsProvider(next.source, session?.aiProvider), aiProvider: next.source.aiProvider }));
       next = { ...next, fields: result.fields, evidence: result.evidence, source: { ...next.source, analysis: result.method, language: result.language } };
       if (result.reason === 'model-unavailable') setNotice(t.aiFallback);
       if (result.reason === 'limit-reached') setNotice(aiCopy(next.language).limit);
+      if (result.reason === 'manual-review-required') setNotice([result.fallbackReason==='limit-reached'?aiCopy(next.language).limit:result.fallbackReason==='model-unavailable'?t.aiFallback:'',reviewCopy(next.language).manual].filter(Boolean).join(' '));
     }
     latest.current = next; setData(next); await flush(next); go('review');
   }); }

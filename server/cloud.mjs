@@ -5,6 +5,7 @@ import { captureFormat, transcribe } from './speech.mjs';
 import { RequestError } from './errors.mjs';
 import { readSource, readPermissions, readDraft, validateEvidence, interfaceLanguages, hasAIConsent } from './account.mjs';
 import { semanticScores } from './matching.mjs';
+import { wisprDisconnectCookies } from './wispr.mjs';
 import { featureRequest, featureDownload } from './features.mjs';
 
 const hash = (value) => createHash('sha256').update(value).digest('hex');
@@ -90,7 +91,10 @@ export function createCloudHandler({ url, serviceKey, origin, speechKey = '', ai
         return respond(result);
       }
       if (path==='/api/session' && method==='GET') return respond({...await rpc('session',worker),...capabilities});
-      if (path==='/api/session' && method==='DELETE') { await rpc('signout',worker); setCookie('worker','',0); return respond({active:false}); }
+      if (path==='/api/session' && method==='DELETE') {
+        for(const value of wisprDisconnectCookies())headers.append('Set-Cookie',value);
+        await rpc('signout',worker); setCookie('worker','',0); return respond({active:false});
+      }
       if (path==='/api/session/restore' && method==='POST') {
         const {code}=await json(request);
         if (typeof code!=='string' || !/^[\w-]{43}$/.test(code.trim())) throw new RequestError(401,'Check your recovery code.');
