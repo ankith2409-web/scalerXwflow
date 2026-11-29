@@ -1,1 +1,73 @@
-null
+{
+  "timestamp": "2026-11-29T10:33:49.183Z",
+  "deployment": "dpl_6EESP6HDrSMXyaKYF6xnx7s7qPF6",
+  "sourceCommit": "3af4c8ea8cb66833741f298f365c0741b1ae897e",
+  "method": "Post-fix regression and functional smoke; not held-out accuracy",
+  "firstPassResultUnchanged": true,
+  "formerlyFailingAccount": {
+    "text": "This is my aunt's account, not mine. She shaped tiles at Nila works in Makrana, beside the market, during 2014. I never worked there.",
+    "output": {
+      "fields": {
+        "place": null,
+        "task": null,
+        "period": null,
+        "landmark": null,
+        "alias": null
+      },
+      "evidence": {
+        "place": null,
+        "task": null,
+        "period": null,
+        "landmark": null,
+        "alias": null
+      },
+      "method": "model",
+      "reason": null,
+      "language": "en",
+      "model": "gemini-3.5-flash-lite",
+      "missing": [
+        "place",
+        "task",
+        "period",
+        "landmark",
+        "alias"
+      ],
+      "needsReview": true
+    }
+  },
+  "ownJointWork": {
+    "text": "I cut stone slabs with my aunt at Raju shed near the railway crossing in Jodhpur for two monsoons before lockdown.",
+    "output": {
+      "fields": {
+        "place": "Jodhpur",
+        "task": "cut stone slabs",
+        "period": "two monsoons before lockdown",
+        "landmark": "railway crossing",
+        "alias": "Raju shed"
+      },
+      "evidence": {
+        "place": "Jodhpur",
+        "task": "cut stone slabs",
+        "period": "two monsoons before lockdown",
+        "landmark": "railway crossing",
+        "alias": "Raju shed"
+      },
+      "method": "model",
+      "reason": null,
+      "language": "en",
+      "model": "gemini-3.5-flash-lite",
+      "missing": [],
+      "needsReview": true
+    }
+  },
+  "handoff": {
+    "sourcePreserved": true,
+    "providerConsent": true,
+    "matchingPermission": true,
+    "staffComparisonCount": 1
+  },
+  "cleanup": {
+    "demoInactive": true,
+    "realWorkerInactive": true
+  }
+}
